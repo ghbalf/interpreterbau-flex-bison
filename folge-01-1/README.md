@@ -72,6 +72,8 @@ $ echo "9223372036854775807+1" | ./rechner
 
 `7/2` ist bei ganzen Zahlen `3`: Der Rest fällt weg. Den Rest rechnet man gezielt mit **Modulo** aus, in C mit dem Prozentzeichen: `7 % 2` = 1, `17 % 5` = 2. Es gilt immer `(a / b) * b + a % b == a`.
 
+**Der Rest ist nicht die Nachkommastelle.** Gemeint ist das Teilen mit Rest wie in der Grundschule: Die 2 passt dreimal ganz in die 7, das macht 6, übrig bleibt 1 (Probe: 3 · 2 + 1 = 7). Die 0,5 aus 3,5 ist dieser Rest noch einmal durch den Teiler geteilt: 1 / 2 = 0,5. Ein Rechner, der nur ganze Zahlen kennt, kann 3,5 nicht speichern und liefert darum zwei ganze Zahlen: `7 / 2` = 3 und `7 % 2` = 1.
+
 Modulo kennt man von der Uhr: 10 Uhr + 4 Stunden = 14, auf der Uhr aber 2. Die Uhr rechnet modulo 12, eine 24-Stunden-Uhr modulo 24, Minuten und Sekunden rechnen modulo 60.
 
 Das Zahlenrad rechnet genauso modulo 16: Ohne Vorzeichen ist `15 + 1` gleich `16 % 16`, also 0. **Der Überlauf ist nichts anderes als Modulo-Rechnung** (bei 64 Bit modulo 2⁶⁴).
