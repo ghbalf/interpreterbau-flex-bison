@@ -15,7 +15,8 @@ Die fertigen Programme liegen unter **[Releases](https://github.com/ghbalf/inter
 |---|---|
 | Windows 10/11 | `rechner-windows-x86_64.zip` |
 | macOS (Apple-Chip und Intel) | `rechner-macos-universal.zip` |
-| Linux | `rechner-linux-x86_64.zip` |
+| Linux (Intel/AMD) | `rechner-linux-x86_64.zip` |
+| Linux auf ARM (z. B. Raspberry Pi 4/5 mit 64-Bit-System) | `rechner-linux-arm64.zip` |
 
 ### Windows
 
@@ -56,7 +57,9 @@ cd ~/Downloads && unzip rechner-linux-x86_64.zip -d rechner && cd rechner
 ./rechner
 ```
 
-**Wieder loswerden:** `rm -r ~/Downloads/rechner ~/Downloads/rechner-linux-x86_64.zip`
+Auf ARM (z. B. Raspberry Pi) heißt die Datei `rechner-linux-arm64.zip`. Welche passt, sagt `uname -m`: `x86_64` oder `aarch64`.
+
+**Wieder loswerden:** `rm -r ~/Downloads/rechner ~/Downloads/rechner-linux-*.zip`
 
 ---
 
@@ -70,7 +73,7 @@ make
 echo "2*(3+4)" | ./rechner
 ```
 
-Genau diese Schritte laufen bei jeder Änderung automatisch auf Windows, macOS und Linux (GitHub Actions, Datei `.github/workflows/bauen.yml`). Wenn dort alles grün ist, funktioniert auch diese Anleitung.
+Genau diese Schritte laufen bei jeder Änderung automatisch auf Windows, macOS und Linux (Intel/AMD und ARM; GitHub Actions, Datei `.github/workflows/bauen.yml`). Wenn dort alles grün ist, funktioniert auch diese Anleitung.
 
 ### Windows: MSYS2 (alles in einem Ordner)
 

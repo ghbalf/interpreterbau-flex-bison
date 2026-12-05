@@ -1,4 +1,4 @@
-# Baut und testet den Rechner auf Linux, Windows und macOS.
+# Baut und testet den Rechner auf Linux (x86_64 und ARM64), Windows und macOS.
 # Bei jedem Push: nur bauen und testen.
 # Gebaut werden alle Folgen mit Programm (Matrix "folge").
 # Bei einem Tag wie "folge-02-v1": zusätzlich fertige Programme dieser Folge unter "Releases" bereitstellen.
@@ -13,17 +13,23 @@ on:
 
 jobs:
   linux:
-    strategy: { fail-fast: false, matrix: { folge: [folge-01, folge-02] } }
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        folge: [folge-01, folge-02]
+        # ARM64: z. B. Raspberry Pi; GitHub stellt ARM-Linux-Rechner für öffentliche Repos kostenlos bereit
+        plattform: [{ runner: ubuntu-latest, arch: x86_64 }, { runner: ubuntu-24.04-arm, arch: arm64 }]
+    runs-on: ${{ matrix.plattform.runner }}
     defaults: { run: { working-directory: "${{ matrix.folge }}" } }
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y flex bison
       - run: make LDFLAGS=-static        # statisch: läuft auf jeder Linux-Verteilung
       - run: ./test.sh
+      - run: file rechner              # zeigt, für welchen Prozessor gebaut wurde
       - run: mkdir -p ../paket && cp rechner ../LICENSE ../paket/
       - uses: actions/upload-artifact@v4
-        with: { name: "${{ matrix.folge }}-rechner-linux-x86_64", path: paket/ }
+        with: { name: "${{ matrix.folge }}-rechner-linux-${{ matrix.plattform.arch }}", path: paket/ }
 
   windows:
     strategy: { fail-fast: false, matrix: { folge: [folge-01, folge-02] } }
