@@ -1,6 +1,6 @@
 # Folge 2: AST und Tree-Walker
 
-*Begleitdokument zur zweiten Folge. Der Code liegt in diesem Ordner (`github-repo/folge-02/`). Alles hier Gezeigte ist gebaut und getestet (`make test`: 20 von 20 ok).*
+*Begleitdokument zur zweiten Folge: [Video auf YouTube](https://youtu.be/GsyOD4CzC3I). Fertige Programme für Windows, macOS und Linux (auch ARM): [Release folge-02-v1](https://github.com/ghbalf/interpreterbau-flex-bison/releases/tag/folge-02-v1), Anleitung in [`INSTALLATION.md`](../INSTALLATION.md). Der Code liegt in diesem Ordner. Alles hier Gezeigte ist gebaut und getestet (`make test`: 20 von 20 ok).*
 
 ## Die Frage dieser Folge
 
