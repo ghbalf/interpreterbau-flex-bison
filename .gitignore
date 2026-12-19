@@ -10,3 +10,6 @@ quasic
 quasic.exe
 quasic.tab.c
 quasic.tab.h
+lex.yy.h
+threads
+threads.exe

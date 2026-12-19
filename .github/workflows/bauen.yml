@@ -1,7 +1,7 @@
 # Baut und testet den Rechner auf Linux (x86_64 und ARM64), Windows und macOS.
 # Bei jedem Push: nur bauen und testen.
 # Gebaut werden alle Folgen mit Programm (Matrix "folge").
-# Bei einem Tag wie "folge-02-v1": zusätzlich fertige Programme dieser Folge unter "Releases" bereitstellen.
+# Bei einem Tag wie "folge-02-v1" (bei Folge 3.1: "folge-03-1-v1"): zusätzlich fertige Programme dieser Folge unter "Releases" bereitstellen.
 # Die Schritte entsprechen denen in INSTALLATION.md; läuft es hier, läuft die Anleitung auch.
 name: bauen
 
@@ -16,9 +16,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        folge: [folge-01, folge-02, folge-03]
-        # Programmname je Folge: bis Folge 2 "rechner", ab Folge 3 "quasic"
-        include: [{ folge: folge-01, programm: rechner }, { folge: folge-02, programm: rechner }, { folge: folge-03, programm: quasic }]
+        folge: [folge-01, folge-02, folge-03, folge-03-1]
+        # Programmname je Folge: bis Folge 2 "rechner", ab Folge 3 "quasic"; ab Folge 3.1 dazu der Thread-Test
+        include: [{ folge: folge-01, programm: rechner }, { folge: folge-02, programm: rechner }, { folge: folge-03, programm: quasic }, { folge: folge-03-1, programm: quasic }]
         # ARM64: z. B. Raspberry Pi; GitHub stellt ARM-Linux-Rechner für öffentliche Repos kostenlos bereit
         plattform: [{ runner: ubuntu-latest, arch: x86_64 }, { runner: ubuntu-24.04-arm, arch: arm64 }]
     runs-on: ${{ matrix.plattform.runner }}
@@ -28,6 +28,8 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y flex bison
       - run: make LDFLAGS=-static        # statisch: läuft auf jeder Linux-Verteilung
       - run: ./test.sh
+      - if: matrix.folge == 'folge-03-1'   # mehrere Interpreter in mehreren Threads
+        run: make threads && ./threads 4 1000 > /dev/null
       - run: file ${{ matrix.programm }}   # zeigt, für welchen Prozessor gebaut wurde
       - run: mkdir -p ../paket && cp ${{ matrix.programm }} ../LICENSE ../paket/
       - uses: actions/upload-artifact@v7
@@ -37,9 +39,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        folge: [folge-01, folge-02, folge-03]
-        # Programmname je Folge: bis Folge 2 "rechner", ab Folge 3 "quasic"
-        include: [{ folge: folge-01, programm: rechner }, { folge: folge-02, programm: rechner }, { folge: folge-03, programm: quasic }]
+        folge: [folge-01, folge-02, folge-03, folge-03-1]
+        # Programmname je Folge: bis Folge 2 "rechner", ab Folge 3 "quasic"; ab Folge 3.1 dazu der Thread-Test
+        include: [{ folge: folge-01, programm: rechner }, { folge: folge-02, programm: rechner }, { folge: folge-03, programm: quasic }, { folge: folge-03-1, programm: quasic }]
     runs-on: windows-latest
     defaults: { run: { shell: "msys2 {0}", working-directory: "${{ matrix.folge }}" } }
     steps:
@@ -50,6 +52,8 @@ jobs:
           install: make flex bison mingw-w64-ucrt-x86_64-gcc
       - run: make LDFLAGS=-static        # statisch: rechner.exe braucht keine MSYS2-Dateien
       - run: ./test.sh
+      - if: matrix.folge == 'folge-03-1'   # mehrere Interpreter in mehreren Threads
+        run: make threads && ./threads 4 1000 > /dev/null
       - run: mkdir -p ../paket && cp ${{ matrix.programm }}.exe ../LICENSE ../paket/
       - uses: actions/upload-artifact@v7
         with: { name: "${{ matrix.folge }}-${{ matrix.programm }}-windows-x86_64", path: paket/ }
@@ -58,9 +62,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        folge: [folge-01, folge-02, folge-03]
-        # Programmname je Folge: bis Folge 2 "rechner", ab Folge 3 "quasic"
-        include: [{ folge: folge-01, programm: rechner }, { folge: folge-02, programm: rechner }, { folge: folge-03, programm: quasic }]
+        folge: [folge-01, folge-02, folge-03, folge-03-1]
+        # Programmname je Folge: bis Folge 2 "rechner", ab Folge 3 "quasic"; ab Folge 3.1 dazu der Thread-Test
+        include: [{ folge: folge-01, programm: rechner }, { folge: folge-02, programm: rechner }, { folge: folge-03, programm: quasic }, { folge: folge-03-1, programm: quasic }]
     runs-on: macos-latest
     defaults: { run: { working-directory: "${{ matrix.folge }}" } }
     steps:
@@ -69,6 +73,8 @@ jobs:
       - run: make BISON="$(brew --prefix bison)/bin/bison" CFLAGS="-Wall -Wextra -O2 -arch arm64 -arch x86_64"
       - run: lipo -info ${{ matrix.programm }}   # ein Programm für Apple-Chips und Intel-Macs
       - run: ./test.sh
+      - if: matrix.folge == 'folge-03-1'   # mehrere Interpreter in mehreren Threads
+        run: make threads && ./threads 4 1000 > /dev/null
       - run: mkdir -p ../paket && cp ${{ matrix.programm }} ../LICENSE ../paket/
       - uses: actions/upload-artifact@v7
         with: { name: "${{ matrix.folge }}-${{ matrix.programm }}-macos-universal", path: paket/ }
@@ -80,10 +86,15 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/download-artifact@v8
-      # Tag "folge-02-v1" -> Ordner "folge-02": nur dessen Programme kommen ins Release
+      # Tag "folge-02-v1" -> Ordner "folge-02": nur dessen Programme kommen ins Release.
+      # Genau "<folge>-rechner-…" bzw. "<folge>-quasic-…", sonst fiele "folge-03-1-…" unter "folge-03-…".
       - run: |
           folge="${GITHUB_REF_NAME%-v*}"
-          for d in "$folge"-*-*; do (cd "$d" && chmod +x rechner* quasic* 2>/dev/null || true; zip -q "../${d#"$folge"-}.zip" *); done
+          for d in "$folge"-rechner-* "$folge"-quasic-*; do
+            [ -d "$d" ] || continue
+            (cd "$d" && chmod +x rechner* quasic* 2>/dev/null || true; zip -q "../${d#"$folge"-}.zip" *)
+          done
+          ls *.zip
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           gh release create "${{ github.ref_name }}" *.zip --repo "${{ github.repository }}" \
