@@ -18,17 +18,22 @@ quasic.tab.c: lex.yy.h
 threads: threads.c $(QUELLEN) quasic.h internal.h
 	$(CC) $(CFLAGS) -o $@ threads.c $(QUELLEN) -lpthread $(LDFLAGS)
 
-# AST als Bild, z. B.: make baum PROGRAMM=beispiele/flaeche.qc
-PROGRAMM ?= beispiele/flaeche.qc
-baum: quasic
-	./quasic -d $(PROGRAMM) | dot -Tsvg -o ast.svg
-	./quasic -d $(PROGRAMM) | dot -Tpng -o ast.png
+# Test der C-Schnittstelle: lesen/ausführen getrennt, Zeichenketten, ein Skript in mehreren Threads
+api_test: api_test.c $(QUELLEN) quasic.h internal.h
+	$(CC) $(CFLAGS) -o $@ api_test.c $(QUELLEN) -lpthread $(LDFLAGS)
 
-test: quasic threads
+# AST als Bild, z. B.: make baum SKRIPT=beispiele/flaeche.qc
+SKRIPT ?= beispiele/flaeche.qc
+baum: quasic
+	./quasic -d $(SKRIPT) | dot -Tsvg -o ast.svg
+	./quasic -d $(SKRIPT) | dot -Tpng -o ast.png
+
+test: quasic threads api_test
 	./test.sh
 	./threads 4 1000 > /dev/null
+	./api_test > /dev/null
 
 clean:
-	rm -f quasic quasic.exe threads threads.exe quasic.tab.* lex.yy.c lex.yy.h ast.svg ast.png
+	rm -f quasic quasic.exe threads threads.exe api_test api_test.exe quasic.tab.* lex.yy.c lex.yy.h ast.svg ast.png
 
 .PHONY: baum test clean

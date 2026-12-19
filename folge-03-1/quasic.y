@@ -4,7 +4,8 @@
  *   %define api.pure full    yylval und yylloc sind lokale Variablen von yyparse, nicht mehr global
  *   %param {yyscan_t scanner}  der Scanner (Flex-Zustand) wird an yyparse und yylex weitergereicht
  *   %parse-param {QuasiC *q}   unser Interpreter steht in jeder Aktion als q zur Verfügung
- * Hier steht auch die C-Schnittstelle (quasic_new, quasic_run_file, …), siehe quasic.h. */
+ * Hier steht auch die C-Schnittstelle (quasic_new, quasic_parse_file, quasic_execute, …),
+ * siehe quasic.h. */
 %code requires {
 #include "internal.h"
 #ifndef YY_TYPEDEF_YY_SCANNER_T
@@ -64,9 +65,9 @@ static void yyerror(YYLTYPE *loc, yyscan_t scanner, QuasiC *q, const char *messa
 %precedence NEG
 
 %%
-program: %empty
-       | program statement         { append(q, $2); }
-       | program error ';'         { yyerrok; }    /* nach einem Syntaxfehler beim nächsten ; weiterlesen */
+script: %empty
+       | script statement          { append(q, $2); }
+       | script error ';'          { yyerrok; }    /* nach einem Syntaxfehler beim nächsten ; weiterlesen */
        ;
 
 statement: TYP NAME ';'                    { $$ = new_statement(NODE_DECLARE, $2, NULL, @2.first_line, @2.first_column);
@@ -153,7 +154,7 @@ QuasiC *quasic_new(void)
 void quasic_free(QuasiC *q)
 {
     if (!q) return;
-    free_program(q->first);
+    free_script(q->first);
     symbols_clear(&q->symbols);
     free(q);
 }
@@ -163,42 +164,110 @@ void quasic_set_options(QuasiC *q, unsigned options)
     q->options = options;
 }
 
-int quasic_run_stream(QuasiC *q, FILE *in, const char *name)
+/* Der Kern von quasic_parse_…: Der Scanner ist schon eingerichtet (Datei oder Zeichenkette). */
+static QuasiCScript *parse(QuasiC *q, yyscan_t scanner, const char *name)
 {
-    q->filename = name;
+    QuasiCScript *script = calloc(1, sizeof *script);
+    if (!script || (name && !(script->name = strdup(name)))) {
+        free(script);
+        yylex_destroy(scanner);
+        perror("quasic_parse");
+        return NULL;
+    }
+    q->filename = script->name;
     q->error_count = 0;
     q->line = q->column = 1;
+    q->first = q->last = NULL;
 
-    yyscan_t scanner;                     /* 1. ein eigener Scanner für diesen Lauf */
-    if (yylex_init_extra(q, &scanner)) { perror("yylex_init"); return 1; }
-    yyset_in(in, scanner);
-    yyparse(scanner, q);                  /* 2. ganzes Programm lesen, Bäume bauen */
+    yyparse(scanner, q);                  /* ganzes Skript lesen, Bäume bauen */
     yylex_destroy(scanner);
 
-    int ok = q->error_count == 0;
+    script->first = q->first;             /* die Anweisungen gehören jetzt dem Skript */
+    q->first = q->last = NULL;
+    q->filename = NULL;
+    if (q->error_count) {                 /* Syntaxfehler: schon gemeldet */
+        quasic_script_free(script);
+        return NULL;
+    }
+    return script;
+}
+
+QuasiCScript *quasic_parse_stream(QuasiC *q, FILE *in, const char *name)
+{
+    yyscan_t scanner;                     /* ein eigener Scanner für dieses Skript */
+    if (yylex_init_extra(q, &scanner)) { perror("yylex_init"); return NULL; }
+    yyset_in(in, scanner);
+    return parse(q, scanner, name);
+}
+
+QuasiCScript *quasic_parse_file(QuasiC *q, const char *path)
+{
+    FILE *in = fopen(path, "r");
+    if (!in) { perror(path); return NULL; }
+    QuasiCScript *script = quasic_parse_stream(q, in, path);
+    fclose(in);
+    return script;
+}
+
+QuasiCScript *quasic_parse_string(QuasiC *q, const char *code, const char *name)
+{
+    yyscan_t scanner;
+    if (yylex_init_extra(q, &scanner)) { perror("yylex_init"); return NULL; }
+    yy_scan_string(code, scanner);        /* Flex liest aus einer Kopie der Zeichenkette */
+    return parse(q, scanner, name);
+}
+
+int quasic_execute(QuasiC *q, const QuasiCScript *script)
+{
+    q->filename = script->name;
+    q->error_count = 0;
     if (q->options & QUASIC_SHOW_GRAPHVIZ) {
-        if (ok) graphviz_program(q->first);
+        graphviz_script(script->first);   /* -d: nur zeigen, nicht rechnen */
     } else {
-        if (ok && (q->options & QUASIC_SHOW_TREE)) show_program(q->first);
-        if (ok) ok = check_program(q);    /* 3. erst prüfen … */
-        if (ok) {
-            run_program(q);               /* 4. … dann rechnen */
+        if (q->options & QUASIC_SHOW_TREE) show_script(script->first);
+        if (check_script(q, script->first)) {      /* erst prüfen … */
+            run_script(q, script->first);          /* … dann rechnen */
             if (q->options & QUASIC_SHOW_VARIABLES) symbols_show(&q->symbols);
         }
     }
-    free_program(q->first);               /* das Programm ist fertig; die Variablen bleiben */
-    q->first = q->last = NULL;
     q->filename = NULL;
     return q->error_count;
 }
 
+void quasic_script_free(QuasiCScript *script)
+{
+    if (!script) return;
+    free_script(script->first);
+    free(script->name);
+    free(script);
+}
+
+/* Lesen und gleich ausführen. Fehler beim Lesen zählen wie bisher als Fehler. */
+static int parse_and_execute(QuasiC *q, QuasiCScript *script)
+{
+    if (!script)
+        return q->error_count ? q->error_count : 1;
+    int errors = quasic_execute(q, script);
+    quasic_script_free(script);
+    return errors;
+}
+
+int quasic_run_stream(QuasiC *q, FILE *in, const char *name)
+{
+    q->error_count = 0;
+    return parse_and_execute(q, quasic_parse_stream(q, in, name));
+}
+
 int quasic_run_file(QuasiC *q, const char *path)
 {
-    FILE *in = fopen(path, "r");
-    if (!in) { perror(path); return 1; }
-    int errors = quasic_run_stream(q, in, path);
-    fclose(in);
-    return errors;
+    q->error_count = 0;
+    return parse_and_execute(q, quasic_parse_file(q, path));
+}
+
+int quasic_run_string(QuasiC *q, const char *code, const char *name)
+{
+    q->error_count = 0;
+    return parse_and_execute(q, quasic_parse_string(q, code, name));
 }
 
 int quasic_get_variable(const QuasiC *q, const char *name, int64_t *value)

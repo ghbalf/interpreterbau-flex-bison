@@ -1,6 +1,6 @@
 /* Folge 3.1: das Programm quasic. Es benutzt nur die C-Schnittstelle aus quasic.h,
  * genau wie jedes andere Programm, das QuasiC einbindet.
- *   ./quasic datei.qc        Programm aus einer Datei
+ *   ./quasic datei.qc        Skript aus einer Datei
  *   ./quasic < datei.qc      oder von der Standardeingabe
  *   --baum  --variablen  -t  -r  -d  -s   wie in Folge 3 */
 #include <stdio.h>
@@ -43,7 +43,7 @@ int main(int argc, char **argv)
     setvbuf(stdout, NULL, _IOLBF, 0);
 #endif
     if (!path && isatty(fileno(stdin)))   /* von Hand gestartet: kurz sagen, was geht */
-        fprintf(stderr, "QuasiC aus Folge 3.1. Programm eingeben, z. B. print(2*(3+4));\n"
+        fprintf(stderr, "QuasiC aus Folge 3.1. Skript eingeben, z. B. print(2*(3+4));\n"
 #ifdef _WIN32
                         "Ausführen: Strg+Z, dann Enter.\n");
 #else

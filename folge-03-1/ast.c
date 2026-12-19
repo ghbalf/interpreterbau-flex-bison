@@ -1,4 +1,4 @@
-/* Folge 3.1: Knoten anlegen, das Programm prüfen, ausführen (der Tree-Walker) und anzeigen.
+/* Folge 3.1: Knoten anlegen, das Skript prüfen, ausführen (der Tree-Walker) und anzeigen.
  * Inhaltlich wie Folge 3. Neu: Prüfen und Ausführen bekommen den Interpreter q mit,
  * statt auf globale Variablen zuzugreifen. */
 #include <stdio.h>
@@ -54,7 +54,7 @@ void free_tree(Node *n)
     free(n);
 }
 
-void free_program(Node *first)
+void free_script(Node *first)
 {
     while (first) {
         Node *n = first->next;
@@ -76,13 +76,13 @@ static void check_expression(QuasiC *q, const SymbolTable *names, const Node *n)
     check_expression(q, names, n->right);
 }
 
-int check_program(QuasiC *q)
+int check_script(QuasiC *q, const Node *script)
 {
     int before = q->error_count;
     SymbolTable names = { 0 };
     for (const Symbol *s = q->symbols.first; s; s = s->next)
         symbol_add(&names, s->name, s->line);
-    for (const Node *a = q->first; a; a = a->next) {
+    for (const Node *a = script; a; a = a->next) {
         const Symbol *s = a->name ? symbol_find(&names, a->name) : NULL;
         if (a->kind == NODE_DECLARE && s)
             report(q, a->line, a->column, "%s ist schon angemeldet (Zeile %d)", a->name, s->line);
@@ -152,9 +152,9 @@ static int evaluate(QuasiC *q, const Node *n, int64_t *result)
     }
 }
 
-int run_program(QuasiC *q)
+int run_script(QuasiC *q, const Node *script)
 {
-    for (const Node *a = q->first; a; a = a->next) {
+    for (const Node *a = script; a; a = a->next) {
         int64_t value = 0;                /* ohne Startwert: 0 */
         if (a->left && !evaluate(q, a->left, &value))
             return 0;                     /* Laufzeitfehler: hier anhalten */
@@ -203,10 +203,10 @@ static void show_children(const Node *n, char *indent, size_t length)
     }
 }
 
-void show_program(const Node *program)
+void show_script(const Node *script)
 {
     char indent[1024] = "";
-    for (const Node *a = program; a; a = a->next) {   /* je Anweisung ein kleiner Baum */
+    for (const Node *a = script; a; a = a->next) {   /* je Anweisung ein kleiner Baum */
         show_line(a);
         show_children(a, indent, 0);
     }
@@ -236,12 +236,12 @@ static int graphviz_node(const Node *n, int *number)
     return nr;
 }
 
-void graphviz_program(const Node *program)
+void graphviz_script(const Node *script)
 {
     int number = 1;
     printf("digraph ast {\n  ordering=out;\n  node [fontname=\"DejaVu Sans Mono\"];\n");
-    printf("  n1 [label=\"Programm\", shape=box, style=rounded];\n");
-    for (const Node *a = program; a; a = a->next)
+    printf("  n1 [label=\"Skript\", shape=box, style=rounded];\n");
+    for (const Node *a = script; a; a = a->next)
         printf("  n1 -> n%d;\n", graphviz_node(a, &number));
     printf("}\n");
 }

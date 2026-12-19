@@ -29,7 +29,7 @@ jobs:
       - run: make LDFLAGS=-static        # statisch: läuft auf jeder Linux-Verteilung
       - run: ./test.sh
       - if: matrix.folge == 'folge-03-1'   # mehrere Interpreter in mehreren Threads
-        run: make threads && ./threads 4 1000 > /dev/null
+        run: make threads api_test && ./threads 4 1000 > /dev/null && ./api_test
       - run: file ${{ matrix.programm }}   # zeigt, für welchen Prozessor gebaut wurde
       - run: mkdir -p ../paket && cp ${{ matrix.programm }} ../LICENSE ../paket/
       - uses: actions/upload-artifact@v7
@@ -53,7 +53,7 @@ jobs:
       - run: make LDFLAGS=-static        # statisch: rechner.exe braucht keine MSYS2-Dateien
       - run: ./test.sh
       - if: matrix.folge == 'folge-03-1'   # mehrere Interpreter in mehreren Threads
-        run: make threads && ./threads 4 1000 > /dev/null
+        run: make threads api_test && ./threads 4 1000 > /dev/null && ./api_test
       - run: mkdir -p ../paket && cp ${{ matrix.programm }}.exe ../LICENSE ../paket/
       - uses: actions/upload-artifact@v7
         with: { name: "${{ matrix.folge }}-${{ matrix.programm }}-windows-x86_64", path: paket/ }
@@ -74,7 +74,7 @@ jobs:
       - run: lipo -info ${{ matrix.programm }}   # ein Programm für Apple-Chips und Intel-Macs
       - run: ./test.sh
       - if: matrix.folge == 'folge-03-1'   # mehrere Interpreter in mehreren Threads
-        run: make threads && ./threads 4 1000 > /dev/null
+        run: make threads api_test && ./threads 4 1000 > /dev/null && ./api_test
       - run: mkdir -p ../paket && cp ${{ matrix.programm }} ../LICENSE ../paket/
       - uses: actions/upload-artifact@v7
         with: { name: "${{ matrix.folge }}-${{ matrix.programm }}-macos-universal", path: paket/ }

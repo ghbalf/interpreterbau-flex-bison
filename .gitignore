@@ -13,3 +13,5 @@ quasic.tab.h
 lex.yy.h
 threads
 threads.exe
+api_test
+api_test.exe

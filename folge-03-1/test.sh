@@ -7,7 +7,7 @@ vergleiche() {  # vergleiche "Name" "erwartet" "erhalten"
     if [ "$3" = "$2" ]; then echo "ok    $1"
     else echo "FEHLT $1"; echo "      erwartet:"; echo "$2"; echo "      erhalten:"; echo "$3"; fehler=1; fi
 }
-pruefe() {  # pruefe "Programm" "erwartete Ausgabe (stdout+stderr)" [Schalter]
+pruefe() {  # pruefe "Skript" "erwartete Ausgabe (stdout+stderr)" [Schalter]
     vergleiche "$3 $1" "$2" "$(printf '%s\n' "$1" | ./quasic $3 2>&1 | tr -d '\r')"   # tr: Windows schreibt \r\n
 }
 
@@ -36,7 +36,7 @@ pruefe "int64 a = 2; int64 b = a * a; a = 0; print(b);" "4"   # b behält seinen
 pruefe "int64 _Breite_2 = 3; print(_Breite_2);" "3"     # Namen wie in C
 pruefe "int64 printer = 1; print(printer);" "1"         # Schlüsselwort nur als ganzes Wort
 pruefe "$(printf 'int64 x = 4; // Kommentar\n// noch einer\nprint(x); // 4')" "4"
-pruefe ""                          ""                  # leeres Programm
+pruefe ""                          ""                  # leeres Skript
 
 # Neu: erst prüfen, dann rechnen. Bei einem Fehler wird gar nichts ausgeführt.
 pruefe "$(printf 'print(1);\nprint(y);')"            "2:7: Fehler: unbekannte Variable y"
@@ -79,7 +79,7 @@ print
     └── 4
 2" --baum
 
-# Programm aus einer Datei: Fehlermeldungen beginnen mit dem Dateinamen, wie bei GCC
+# Skript aus einer Datei: Fehlermeldungen beginnen mit dem Dateinamen, wie bei GCC
 vergleiche "beispiele/flaeche.qc" "42
 26" "$(./quasic beispiele/flaeche.qc 2>&1 | tr -d '\r')"
 vergleiche "beispiele/tippfehler.qc" "beispiele/tippfehler.qc:7:7: Fehler: unbekannte Variable hohe" \

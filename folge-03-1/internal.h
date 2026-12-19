@@ -23,7 +23,7 @@ typedef struct Node {
     int64_t value;                 /* nur bei NODE_NUMBER */
     char *name;                    /* bei NODE_VARIABLE, NODE_DECLARE, NODE_ASSIGN */
     struct Node *left, *right;     /* NODE_NEG und Anweisungen haben nur left (NODE_DECLARE evtl. keins) */
-    struct Node *next;             /* nächste Anweisung im Programm */
+    struct Node *next;             /* nächste Anweisung im Skript */
     int line, column;              /* Position für Fehlermeldungen */
 } Node;
 
@@ -40,11 +40,18 @@ typedef struct {
 } SymbolTable;
 
 /* ---- der Interpreter ---- */
+/* Ein gelesenes Skript: die Liste der Anweisungen und der Name für Fehlermeldungen.
+ * Beim Ausführen wird es nur gelesen, nie verändert. */
+struct QuasiCScript {
+    Node *first;
+    char *name;                    /* eigene Kopie; NULL = ohne Namen */
+};
+
 struct QuasiC {
     SymbolTable symbols;           /* die Variablen; bleiben über mehrere Läufe erhalten */
-    Node *first, *last;            /* das gerade gelesene Programm */
+    Node *first, *last;            /* das Skript, das der Parser gerade liest */
     unsigned options;              /* QUASIC_SHOW_… */
-    const char *filename;          /* für Fehlermeldungen; NULL bei stdin */
+    const char *filename;          /* für Fehlermeldungen; NULL = ohne Namen */
     int error_count;               /* Fehler im laufenden Lauf */
     int line, column;              /* Position des Lexers */
 };
@@ -62,11 +69,11 @@ Node *new_variable(char *name, int line, int column);
 Node *new_node(NodeKind kind, Node *left, Node *right, int line, int column);
 Node *new_statement(NodeKind kind, char *name, Node *expression, int line, int column);
 void  free_tree(Node *n);
-void  free_program(Node *first);
-int   check_program(QuasiC *q);          /* Prüfdurchgang: 1 = alles gut */
-int   run_program(QuasiC *q);            /* Tree-Walker: 1 = gut, 0 = Laufzeitfehler */
-void  show_program(const Node *program);      /* --baum */
-void  graphviz_program(const Node *program);  /* -d */
+void  free_script(Node *first);
+int   check_script(QuasiC *q, const Node *script);  /* Prüfdurchgang: 1 = alles gut */
+int   run_script(QuasiC *q, const Node *script);    /* Tree-Walker: 1 = gut, 0 = Laufzeitfehler */
+void  show_script(const Node *script);       /* --baum */
+void  graphviz_script(const Node *script);   /* -d */
 
 /* symbols.c */
 Symbol *symbol_find(const SymbolTable *t, const char *name);       /* NULL = unbekannt */
