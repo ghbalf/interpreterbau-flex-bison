@@ -1,6 +1,6 @@
 # Folge 3: Variablen und Symboltabelle — QuasiC
 
-*Begleitdokument zur dritten Folge: Video auf YouTube (Link folgt). Fertige Programme für Windows, macOS und Linux (auch ARM): [Release folge-03-v1](https://github.com/ghbalf/interpreterbau-flex-bison/releases/tag/folge-03-v1), Anleitung in [`INSTALLATION.md`](../INSTALLATION.md). Der Code liegt in diesem Ordner. Alles hier Gezeigte ist gebaut und getestet (`make test`: 39 von 39 ok).*
+*Begleitdokument zur dritten Folge: [Video auf YouTube](https://youtu.be/Dn4rQ7Muj2A). Fertige Programme für Windows, macOS und Linux (auch ARM): [Release folge-03-v1](https://github.com/ghbalf/interpreterbau-flex-bison/releases/tag/folge-03-v1), Anleitung in [`INSTALLATION.md`](../INSTALLATION.md). Der Code liegt in diesem Ordner. Alles hier Gezeigte ist gebaut und getestet (`make test`: 39 von 39 ok).*
 
 ## Die Frage dieser Folge
 

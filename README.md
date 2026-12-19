@@ -10,7 +10,7 @@ Jede Folge hat einen eigenen Ordner mit lauffähigem Code und einem Begleitdokum
 | 1 | Was ist ein Interpreter? Ein Rechner mit Flex und Bison | [YouTube](https://youtu.be/80fRWKPnl8s) | [`folge-01/`](folge-01/) |
 | 1.1 | Ganzzahlen im Computer (Extra-Video) | [YouTube](https://youtu.be/9wCfmPVAbU4) | [`folge-01-1/`](folge-01-1/) |
 | 2 | Erst der Baum, dann die Rechnung: AST und Tree-Walker | [YouTube](https://youtu.be/GsyOD4CzC3I) | [`folge-02/`](folge-02/) |
-| 3 | Wie merkt sich ein Programm etwas? Variablen und Symboltabelle (QuasiC) | folgt | [`folge-03/`](folge-03/) |
+| 3 | Wie merkt sich ein Programm etwas? Variablen und Symboltabelle (QuasiC) | [YouTube](https://youtu.be/Dn4rQ7Muj2A) | [`folge-03/`](folge-03/) |
 
 ## Selbst ausprobieren
 
