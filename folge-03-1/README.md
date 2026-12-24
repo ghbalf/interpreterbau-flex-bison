@@ -1,6 +1,6 @@
 # Folge 3.1: QuasiC ohne globale Variablen
 
-*Begleitdokument zu Folge 3.1 (Video folgt). Fertige Programme für Windows, macOS und Linux (auch ARM): [Release folge-03-1-v1](https://github.com/ghbalf/interpreterbau-flex-bison/releases/tag/folge-03-1-v1), Anleitung in [`INSTALLATION.md`](../INSTALLATION.md). Der Code liegt in diesem Ordner. Alles hier Gezeigte ist gebaut und getestet (`make test`).*
+*Begleitdokument zu Folge 3.1: [Video auf YouTube](https://youtu.be/QKEdbs4nOoI). Fertige Programme für Windows, macOS und Linux (auch ARM): [Release folge-03-1-v1](https://github.com/ghbalf/interpreterbau-flex-bison/releases/tag/folge-03-1-v1), Anleitung in [`INSTALLATION.md`](../INSTALLATION.md). Der Code liegt in diesem Ordner. Alles hier Gezeigte ist gebaut und getestet (`make test`).*
 
 ## Die Frage dieser Folge
 
