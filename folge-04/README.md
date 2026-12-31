@@ -127,7 +127,7 @@ Drei neue Schlüsselwörter und die Operatoren aus zwei oder drei Zeichen:
 
 ### Bison: Vorrangregeln
 
-Die Vorrangregeln (precedence) stehen in `quasic.y`. Oben steht, was am schwächsten bindet:
+Die Vorrangregeln (precedence) legen fest, wie stark ein Operator bindet. Ein Operator, der stärker bindet (binds more tightly), wird zuerst mit seinen Operanden zusammengefasst. Die Regeln stehen in `quasic.y`, oben steht, was am schwächsten bindet:
 
 ```
 %left OR
