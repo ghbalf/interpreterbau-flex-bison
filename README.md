@@ -12,6 +12,7 @@ Jede Folge hat einen eigenen Ordner mit lauffähigem Code und einem Begleitdokum
 | 2 | Erst der Baum, dann die Rechnung: AST und Tree-Walker | [YouTube](https://youtu.be/GsyOD4CzC3I) | [`folge-02/`](folge-02/) |
 | 3 | Wie merkt sich ein Programm etwas? Variablen und Symboltabelle (QuasiC) | [YouTube](https://youtu.be/Dn4rQ7Muj2A) | [`folge-03/`](folge-03/) |
 | 3.1 | QuasiC ohne globale Variablen: reentrant, threadsicher, mit C-Schnittstelle | [YouTube](https://youtu.be/QKEdbs4nOoI) | [`folge-03-1/`](folge-03-1/) |
+| 4 | Wenn und solange: if und while, Vergleiche, Blöcke mit Gültigkeitsbereich | folgt | [`folge-04/`](folge-04/) |
 
 ## Selbst ausprobieren
 
