@@ -1,6 +1,6 @@
 # Folge 4: Wenn und solange: if und while
 
-*Begleitdokument zu Folge 4. Das Video folgt. Der Code liegt in diesem Ordner. Alles hier Gezeigte ist gebaut und getestet (`make test`).*
+*Begleitdokument zu Folge 4: [Video auf YouTube](https://youtu.be/ga7tUBfZH3w). Fertige Programme für Windows, macOS und Linux (auch ARM): [Release folge-04-v1](https://github.com/ghbalf/interpreterbau-flex-bison/releases/tag/folge-04-v1), Anleitung in [`INSTALLATION.md`](../INSTALLATION.md). Der Code liegt in diesem Ordner. Alles hier Gezeigte ist gebaut und getestet (`make test`).*
 
 ## Die Frage dieser Folge
 
