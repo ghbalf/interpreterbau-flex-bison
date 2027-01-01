@@ -16,9 +16,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        folge: [folge-01, folge-02, folge-03, folge-03-1, folge-04]
+        folge: [folge-01, folge-02, folge-03, folge-03-1, folge-04, folge-04-1]
         # Programmname je Folge: bis Folge 2 "rechner", ab Folge 3 "quasic"; ab Folge 3.1 dazu der Thread-Test
-        include: [{ folge: folge-01, programm: rechner }, { folge: folge-02, programm: rechner }, { folge: folge-03, programm: quasic }, { folge: folge-03-1, programm: quasic }, { folge: folge-04, programm: quasic }]
+        include: [{ folge: folge-01, programm: rechner }, { folge: folge-02, programm: rechner }, { folge: folge-03, programm: quasic }, { folge: folge-03-1, programm: quasic }, { folge: folge-04, programm: quasic }, { folge: folge-04-1, programm: quasic }]
         # ARM64: z. B. Raspberry Pi; GitHub stellt ARM-Linux-Rechner für öffentliche Repos kostenlos bereit
         plattform: [{ runner: ubuntu-latest, arch: x86_64 }, { runner: ubuntu-24.04-arm, arch: arm64 }]
     runs-on: ${{ matrix.plattform.runner }}
@@ -39,9 +39,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        folge: [folge-01, folge-02, folge-03, folge-03-1, folge-04]
+        folge: [folge-01, folge-02, folge-03, folge-03-1, folge-04, folge-04-1]
         # Programmname je Folge: bis Folge 2 "rechner", ab Folge 3 "quasic"; ab Folge 3.1 dazu der Thread-Test
-        include: [{ folge: folge-01, programm: rechner }, { folge: folge-02, programm: rechner }, { folge: folge-03, programm: quasic }, { folge: folge-03-1, programm: quasic }, { folge: folge-04, programm: quasic }]
+        include: [{ folge: folge-01, programm: rechner }, { folge: folge-02, programm: rechner }, { folge: folge-03, programm: quasic }, { folge: folge-03-1, programm: quasic }, { folge: folge-04, programm: quasic }, { folge: folge-04-1, programm: quasic }]
     runs-on: windows-latest
     defaults: { run: { shell: "msys2 {0}", working-directory: "${{ matrix.folge }}" } }
     steps:
@@ -62,9 +62,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        folge: [folge-01, folge-02, folge-03, folge-03-1, folge-04]
+        folge: [folge-01, folge-02, folge-03, folge-03-1, folge-04, folge-04-1]
         # Programmname je Folge: bis Folge 2 "rechner", ab Folge 3 "quasic"; ab Folge 3.1 dazu der Thread-Test
-        include: [{ folge: folge-01, programm: rechner }, { folge: folge-02, programm: rechner }, { folge: folge-03, programm: quasic }, { folge: folge-03-1, programm: quasic }, { folge: folge-04, programm: quasic }]
+        include: [{ folge: folge-01, programm: rechner }, { folge: folge-02, programm: rechner }, { folge: folge-03, programm: quasic }, { folge: folge-03-1, programm: quasic }, { folge: folge-04, programm: quasic }, { folge: folge-04-1, programm: quasic }]
     runs-on: macos-latest
     defaults: { run: { working-directory: "${{ matrix.folge }}" } }
     steps:
